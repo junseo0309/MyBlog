@@ -5,6 +5,8 @@ import {
 import { notion } from "@/lib/notion";
 import type { Post } from "@/types/post";
 import { posts } from "@/data/posts";
+import type { BlockObjectResponse } from "@notionhq/client";
+
 
 export async function getPublishedPosts(): Promise<Post[]> {
     const response = await notion.dataSources.query({
@@ -145,11 +147,12 @@ const title =
     };
 }
 
-export async function getPostContent(pageId: string){
-    const response = await notion.blocks.children.list({
-        block_id: pageId,
-        page_size: 100,
+export async function getPostContent(
+    pageId: string
+): Promise<string> {
+    const response = await notion.pages.retrieveMarkdown({
+        page_id: pageId,
     });
 
-    return response.results.filter(isFullBlock);
+    return response.markdown;
 }
